@@ -1,0 +1,486 @@
+[gd_scene load_steps=19 format=3 uid="uid://bjjkkhmf2yjdu"]
+
+[ext_resource type="Script" uid="uid://dr3nn0pgal5bq" path="res://src/main/main.gd" id="1_ab7mr"]
+[ext_resource type="Script" uid="uid://dp7kbo8ipsil0" path="res://src/main/Scripts/block_placing_destroing.gd" id="2_djufw"]
+[ext_resource type="Script" uid="uid://bq6ttxockme6a" path="res://src/main/Scripts/chunk_generator.gd" id="3_jkpqq"]
+[ext_resource type="Script" uid="uid://oglol5klws1u" path="res://src/main/Scripts/inventory_controller.gd" id="4_jqarl"]
+[ext_resource type="Script" uid="uid://csn6kngh50wup" path="res://src/main/GUI/gui_controller.gd" id="5_2nke2"]
+[ext_resource type="Script" uid="uid://15hpk7uf1rfk" path="res://src/main/environment.gd" id="5_30cu5"]
+[ext_resource type="Script" uid="uid://cxhgefpopsk4x" path="res://src/main/Scripts/settings_controller.gd" id="6_2nke2"]
+[ext_resource type="Script" uid="uid://ctmhcg5knddfv" path="res://src/main/GUI/buttons_input.gd" id="6_w0wra"]
+[ext_resource type="FontFile" uid="uid://da0kmxva4xhlo" path="res://res/fonts/monogram.ttf" id="7_frqgp"]
+[ext_resource type="PackedScene" uid="uid://dck8qhojvletg" path="res://src/world/world.tscn" id="8_erw1m"]
+[ext_resource type="Script" uid="uid://bc6iclkhjm7vq" path="res://src/main/GUI/FPSLabel/fps_label.gd" id="8_frqgp"]
+[ext_resource type="Script" uid="uid://bywdfe8dhb88n" path="res://src/main/Scripts/file_system_access.gd" id="8_hmxxs"]
+[ext_resource type="Script" uid="uid://c41fu0adod1jr" path="res://src/main/HUD/hud.gd" id="10_4tqcc"]
+[ext_resource type="Script" uid="uid://buljwq03h4j6k" path="res://src/main/HUD/hotbar.gd" id="10_hc2u7"]
+[ext_resource type="Script" uid="uid://bp4xlob7068s2" path="res://src/main/GUI/gui.gd" id="11_w0wra"]
+[ext_resource type="Script" uid="uid://cjou57yoipwst" path="res://src/main/GUI/world_menu.gd" id="12_ibsor"]
+[ext_resource type="Texture2D" uid="uid://cdxrlpwuhphua" path="res://res/textures/slot_chooser.png" id="12_nqfqj"]
+
+[sub_resource type="Theme" id="Theme_2nke2"]
+default_font = ExtResource("7_frqgp")
+default_font_size = 20
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_ab7mr")
+
+[node name="Scripts" type="Node" parent="."]
+
+[node name="BlockPlacingDestroing" type="Node" parent="Scripts"]
+script = ExtResource("2_djufw")
+
+[node name="ChunkGenerator" type="Node" parent="Scripts"]
+script = ExtResource("3_jkpqq")
+
+[node name="InventoryController" type="Node" parent="Scripts"]
+script = ExtResource("4_jqarl")
+
+[node name="GUIController" type="Node" parent="Scripts"]
+script = ExtResource("5_2nke2")
+
+[node name="ButtonsInput" type="Node" parent="Scripts/GUIController"]
+script = ExtResource("6_w0wra")
+
+[node name="SettingsController" type="Node" parent="Scripts"]
+script = ExtResource("6_2nke2")
+
+[node name="FileSystemAccess" type="Node" parent="Scripts"]
+script = ExtResource("8_hmxxs")
+
+[node name="Environment" type="Node3D" parent="."]
+script = ExtResource("5_30cu5")
+
+[node name="SubViewportContainer" type="SubViewportContainer" parent="Environment"]
+texture_filter = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch = true
+
+[node name="SubViewport" type="SubViewport" parent="Environment/SubViewportContainer"]
+handle_input_locally = false
+size = Vector2i(1152, 648)
+render_target_update_mode = 4
+
+[node name="World" parent="Environment/SubViewportContainer/SubViewport" instance=ExtResource("8_erw1m")]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+visible = false
+script = ExtResource("10_4tqcc")
+
+[node name="Hotbar" type="HBoxContainer" parent="HUD"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -20.0
+offset_top = -40.0
+offset_right = 20.0
+grow_horizontal = 2
+grow_vertical = 0
+script = ExtResource("10_hc2u7")
+
+[node name="0" type="TextureRect" parent="HUD/Hotbar"]
+layout_mode = 2
+
+[node name="1" type="TextureRect" parent="HUD/Hotbar"]
+layout_mode = 2
+
+[node name="2" type="TextureRect" parent="HUD/Hotbar"]
+layout_mode = 2
+
+[node name="3" type="TextureRect" parent="HUD/Hotbar"]
+layout_mode = 2
+
+[node name="4" type="TextureRect" parent="HUD/Hotbar"]
+layout_mode = 2
+
+[node name="5" type="TextureRect" parent="HUD/Hotbar"]
+layout_mode = 2
+
+[node name="6" type="TextureRect" parent="HUD/Hotbar"]
+layout_mode = 2
+
+[node name="7" type="TextureRect" parent="HUD/Hotbar"]
+layout_mode = 2
+
+[node name="8" type="TextureRect" parent="HUD/Hotbar"]
+layout_mode = 2
+
+[node name="9" type="TextureRect" parent="HUD/Hotbar"]
+layout_mode = 2
+
+[node name="SlotChooser" type="TextureRect" parent="HUD/Hotbar"]
+layout_mode = 2
+texture = ExtResource("12_nqfqj")
+
+[node name="GUI" type="CanvasLayer" parent="."]
+script = ExtResource("11_w0wra")
+
+[node name="Settings" type="PanelContainer" parent="GUI"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -101.5
+offset_top = -138.0
+offset_right = 101.5
+offset_bottom = 138.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme = SubResource("Theme_2nke2")
+
+[node name="MarginContainer" type="MarginContainer" parent="GUI/Settings"]
+layout_mode = 2
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 15
+theme_override_constants/margin_bottom = 15
+
+[node name="VBoxContainer" type="VBoxContainer" parent="GUI/Settings/MarginContainer"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Label" type="Label" parent="GUI/Settings/MarginContainer/VBoxContainer"]
+layout_mode = 2
+text = "SETTINGS"
+horizontal_alignment = 1
+
+[node name="pixelation" type="HBoxContainer" parent="GUI/Settings/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="GUI/Settings/MarginContainer/VBoxContainer/pixelation"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "pixelation"
+
+[node name="LineEdit" type="LineEdit" parent="GUI/Settings/MarginContainer/VBoxContainer/pixelation"]
+layout_mode = 2
+
+[node name="fog" type="HBoxContainer" parent="GUI/Settings/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="GUI/Settings/MarginContainer/VBoxContainer/fog"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "fog"
+
+[node name="CheckButton" type="CheckButton" parent="GUI/Settings/MarginContainer/VBoxContainer/fog"]
+layout_mode = 2
+
+[node name="shadows" type="HBoxContainer" parent="GUI/Settings/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="GUI/Settings/MarginContainer/VBoxContainer/shadows"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "shadows"
+
+[node name="CheckButton" type="CheckButton" parent="GUI/Settings/MarginContainer/VBoxContainer/shadows"]
+layout_mode = 2
+
+[node name="vsync" type="HBoxContainer" parent="GUI/Settings/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="GUI/Settings/MarginContainer/VBoxContainer/vsync"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "vsync"
+
+[node name="CheckButton" type="CheckButton" parent="GUI/Settings/MarginContainer/VBoxContainer/vsync"]
+layout_mode = 2
+
+[node name="fullscreen" type="HBoxContainer" parent="GUI/Settings/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="GUI/Settings/MarginContainer/VBoxContainer/fullscreen"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "fullscreen"
+
+[node name="CheckButton" type="CheckButton" parent="GUI/Settings/MarginContainer/VBoxContainer/fullscreen"]
+layout_mode = 2
+
+[node name="chunk_load_distance" type="HBoxContainer" parent="GUI/Settings/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="GUI/Settings/MarginContainer/VBoxContainer/chunk_load_distance"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "chunk load distance"
+
+[node name="LineEdit" type="LineEdit" parent="GUI/Settings/MarginContainer/VBoxContainer/chunk_load_distance"]
+layout_mode = 2
+
+[node name="chunk_unload_distance" type="HBoxContainer" parent="GUI/Settings/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="GUI/Settings/MarginContainer/VBoxContainer/chunk_unload_distance"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "chunk unload distance"
+
+[node name="LineEdit" type="LineEdit" parent="GUI/Settings/MarginContainer/VBoxContainer/chunk_unload_distance"]
+layout_mode = 2
+
+[node name="camera_far" type="HBoxContainer" parent="GUI/Settings/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="GUI/Settings/MarginContainer/VBoxContainer/camera_far"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "camera far"
+
+[node name="LineEdit" type="LineEdit" parent="GUI/Settings/MarginContainer/VBoxContainer/camera_far"]
+layout_mode = 2
+
+[node name="chunk_size" type="HBoxContainer" parent="GUI/Settings/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="GUI/Settings/MarginContainer/VBoxContainer/chunk_size"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "chunk size"
+
+[node name="LineEdit" type="LineEdit" parent="GUI/Settings/MarginContainer/VBoxContainer/chunk_size"]
+layout_mode = 2
+
+[node name="chunk_height" type="HBoxContainer" parent="GUI/Settings/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="GUI/Settings/MarginContainer/VBoxContainer/chunk_height"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "chunk height"
+
+[node name="LineEdit" type="LineEdit" parent="GUI/Settings/MarginContainer/VBoxContainer/chunk_height"]
+layout_mode = 2
+
+[node name="ResetGameButton" type="Button" parent="GUI/Settings/MarginContainer/VBoxContainer"]
+layout_mode = 2
+text = "reset game (delete all)"
+
+[node name="SaveSettingsButton" type="Button" parent="GUI/Settings/MarginContainer/VBoxContainer"]
+layout_mode = 2
+text = "SAVE THIS SHIT"
+
+[node name="ExitToMainMenuButton" type="Button" parent="GUI/Settings/MarginContainer/VBoxContainer"]
+layout_mode = 2
+text = "Leave..."
+
+[node name="WorldMenu" type="PanelContainer" parent="GUI"]
+visible = false
+offset_right = 1152.0
+offset_bottom = 648.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_2nke2")
+script = ExtResource("12_ibsor")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="GUI/WorldMenu"]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="GUI/WorldMenu/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MarginContainer" type="MarginContainer" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 15
+theme_override_constants/margin_bottom = 5
+
+[node name="VBoxContainer" type="VBoxContainer" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+text = "WORLD"
+horizontal_alignment = 1
+
+[node name="Load World" type="HBoxContainer" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer/Load World"]
+layout_mode = 2
+text = "LOAD WORLD: "
+
+[node name="Choose World" type="OptionButton" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer/Load World"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="DeleteWorldButton" type="Button" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer/Load World"]
+layout_mode = 2
+text = "DEL"
+
+[node name="Create World" type="MarginContainer" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 6
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 15
+theme_override_constants/margin_bottom = 5
+
+[node name="VBoxContainer" type="VBoxContainer" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer/Create World"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer/Create World/VBoxContainer"]
+layout_mode = 2
+text = "CREATE WORLD"
+horizontal_alignment = 1
+
+[node name="Name" type="LineEdit" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer/Create World/VBoxContainer"]
+layout_mode = 2
+placeholder_text = "ENTER NAME OF WORLD..."
+
+[node name="Seed" type="LineEdit" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer/Create World/VBoxContainer"]
+layout_mode = 2
+placeholder_text = "ENTER SEED..."
+
+[node name="MarginContainer2" type="MarginContainer" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 15
+theme_override_constants/margin_bottom = 5
+
+[node name="VBoxContainer" type="VBoxContainer" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer2"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer"]
+layout_mode = 2
+text = "CHARACTER"
+horizontal_alignment = 1
+
+[node name="Load Character" type="HBoxContainer" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer/Load Character"]
+layout_mode = 2
+text = "LOAD CHARACTER: "
+
+[node name="Choose Character" type="OptionButton" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer/Load Character"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Create Character" type="MarginContainer" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 6
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 15
+theme_override_constants/margin_bottom = 5
+
+[node name="VBoxContainer" type="VBoxContainer" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer/Create Character"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer/Create Character/VBoxContainer"]
+layout_mode = 2
+text = "CREATE CHARACTER"
+horizontal_alignment = 1
+
+[node name="Name" type="LineEdit" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer2/VBoxContainer/Create Character/VBoxContainer"]
+layout_mode = 2
+placeholder_text = "ENTER NAME OF CHARACTER..."
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="GUI/WorldMenu/VBoxContainer"]
+layout_mode = 2
+
+[node name="StartWorldMenuButton" type="Button" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer2"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "LEEEEETS GOOOOOOOOOOO !!!!!!!!!!"
+
+[node name="ExitToMainMenuButton" type="Button" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer2"]
+layout_mode = 2
+text = "Leave..."
+
+[node name="InGameMenu" type="PanelContainer" parent="GUI"]
+visible = false
+offset_right = 1152.0
+offset_bottom = 648.0
+theme = SubResource("Theme_2nke2")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="GUI/InGameMenu"]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="SaveGameButton" type="Button" parent="GUI/InGameMenu/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "SAVE"
+
+[node name="RestartGameButton" type="Button" parent="GUI/InGameMenu/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 4
+text = "EXIT WITHOUT SAVE"
+
+[node name="MainMenu" type="PanelContainer" parent="GUI"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -38.0
+offset_top = -12.5
+offset_right = 38.0
+offset_bottom = 41.5
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme = SubResource("Theme_2nke2")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="GUI/MainMenu"]
+layout_mode = 2
+
+[node name="PlayButton" type="Button" parent="GUI/MainMenu/VBoxContainer"]
+layout_mode = 2
+text = "PLAY!!!!!"
+
+[node name="OpenSettingsButton" type="Button" parent="GUI/MainMenu/VBoxContainer"]
+layout_mode = 2
+text = "Settings"
+
+[node name="ExitButton" type="Button" parent="GUI/MainMenu/VBoxContainer"]
+layout_mode = 2
+text = "Exit..."
+
+[node name="Debug" type="VBoxContainer" parent="GUI"]
+offset_right = 6.0
+offset_bottom = 44.0
+
+[node name="FPSLabel" type="Label" parent="GUI/Debug"]
+layout_mode = 2
+theme = SubResource("Theme_2nke2")
+script = ExtResource("8_frqgp")
+
+[connection signal="pressed" from="GUI/Settings/MarginContainer/VBoxContainer/ResetGameButton" to="Scripts/GUIController/ButtonsInput" method="_on_reset_game_button_pressed"]
+[connection signal="pressed" from="GUI/Settings/MarginContainer/VBoxContainer/SaveSettingsButton" to="Scripts/GUIController/ButtonsInput" method="_on_save_settings_button_pressed"]
+[connection signal="pressed" from="GUI/Settings/MarginContainer/VBoxContainer/ExitToMainMenuButton" to="Scripts/GUIController/ButtonsInput" method="_on_exit_to_main_menu_button_pressed"]
+[connection signal="pressed" from="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer/Load World/DeleteWorldButton" to="Scripts/GUIController/ButtonsInput" method="_on_delete_world_button_pressed"]
+[connection signal="pressed" from="GUI/WorldMenu/VBoxContainer/HBoxContainer2/StartWorldMenuButton" to="Scripts/GUIController/ButtonsInput" method="_on_start_world_menu_button_pressed"]
+[connection signal="pressed" from="GUI/WorldMenu/VBoxContainer/HBoxContainer2/ExitToMainMenuButton" to="Scripts/GUIController/ButtonsInput" method="_on_exit_to_main_menu_button_pressed"]
+[connection signal="pressed" from="GUI/InGameMenu/VBoxContainer/SaveGameButton" to="Scripts/GUIController/ButtonsInput" method="_on_save_game_button_pressed"]
+[connection signal="pressed" from="GUI/InGameMenu/VBoxContainer/RestartGameButton" to="Scripts/GUIController/ButtonsInput" method="_on_restart_game_button_pressed"]
+[connection signal="pressed" from="GUI/MainMenu/VBoxContainer/PlayButton" to="Scripts/GUIController/ButtonsInput" method="_on_play_button_pressed"]
+[connection signal="pressed" from="GUI/MainMenu/VBoxContainer/OpenSettingsButton" to="Scripts/GUIController/ButtonsInput" method="_on_open_settings_button_pressed"]
+[connection signal="pressed" from="GUI/MainMenu/VBoxContainer/ExitButton" to="Scripts/GUIController/ButtonsInput" method="_on_exit_button_pressed"]
