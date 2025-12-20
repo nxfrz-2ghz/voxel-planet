@@ -18,7 +18,7 @@ func _on_restart_game_button_pressed() -> void:
 
 
 func _on_start_world_menu_button_pressed() -> void:
-	m.start_game()
+	m.connection.prepare(0)
 
 
 func _on_save_settings_button_pressed() -> void:
@@ -52,3 +52,7 @@ func _on_delete_world_button_pressed() -> void:
 	if m.cnvl.world_menu.world_list_chooser.text != "choose save:":
 		m.file.rm_dir(m.cnvl.world_menu.WORLDS_PATH + m.cnvl.world_menu.world_list_chooser.text)
 		m.cnvl.world_menu.scan_worlds()
+
+
+func _on_join_world_button_pressed() -> void:
+	m.connection.prepare(1)

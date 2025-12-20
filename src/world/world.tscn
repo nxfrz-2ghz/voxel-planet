@@ -7,6 +7,7 @@
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_1k4gi"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
 ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+energy_multiplier = 0.5
 
 [sub_resource type="Sky" id="Sky_6fy3g"]
 sky_material = SubResource("ProceduralSkyMaterial_1k4gi")

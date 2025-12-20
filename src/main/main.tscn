@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3 uid="uid://bjjkkhmf2yjdu"]
+[gd_scene load_steps=21 format=3 uid="uid://bjjkkhmf2yjdu"]
 
 [ext_resource type="Script" uid="uid://dr3nn0pgal5bq" path="res://src/main/main.gd" id="1_ab7mr"]
 [ext_resource type="Script" uid="uid://dp7kbo8ipsil0" path="res://src/main/Scripts/block_placing_destroing.gd" id="2_djufw"]
@@ -12,11 +12,17 @@
 [ext_resource type="PackedScene" uid="uid://dck8qhojvletg" path="res://src/world/world.tscn" id="8_erw1m"]
 [ext_resource type="Script" uid="uid://bc6iclkhjm7vq" path="res://src/main/GUI/FPSLabel/fps_label.gd" id="8_frqgp"]
 [ext_resource type="Script" uid="uid://bywdfe8dhb88n" path="res://src/main/Scripts/file_system_access.gd" id="8_hmxxs"]
+[ext_resource type="Script" uid="uid://cpnfky15i4k7x" path="res://src/main/Scripts/connection_controller.gd" id="9_2jinp"]
 [ext_resource type="Script" uid="uid://c41fu0adod1jr" path="res://src/main/HUD/hud.gd" id="10_4tqcc"]
 [ext_resource type="Script" uid="uid://buljwq03h4j6k" path="res://src/main/HUD/hotbar.gd" id="10_hc2u7"]
 [ext_resource type="Script" uid="uid://bp4xlob7068s2" path="res://src/main/GUI/gui.gd" id="11_w0wra"]
 [ext_resource type="Script" uid="uid://cjou57yoipwst" path="res://src/main/GUI/world_menu.gd" id="12_ibsor"]
 [ext_resource type="Texture2D" uid="uid://cdxrlpwuhphua" path="res://res/textures/slot_chooser.png" id="12_nqfqj"]
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_2jinp"]
+properties/0/path = NodePath(".:current_seed")
+properties/0/spawn = true
+properties/0/replication_mode = 2
 
 [sub_resource type="Theme" id="Theme_2nke2"]
 default_font = ExtResource("7_frqgp")
@@ -27,11 +33,17 @@ script = ExtResource("1_ab7mr")
 
 [node name="Scripts" type="Node" parent="."]
 
+[node name="ConnectionController" type="Node" parent="Scripts"]
+script = ExtResource("9_2jinp")
+
 [node name="BlockPlacingDestroing" type="Node" parent="Scripts"]
 script = ExtResource("2_djufw")
 
 [node name="ChunkGenerator" type="Node" parent="Scripts"]
 script = ExtResource("3_jkpqq")
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="Scripts/ChunkGenerator"]
+replication_config = SubResource("SceneReplicationConfig_2jinp")
 
 [node name="InventoryController" type="Node" parent="Scripts"]
 script = ExtResource("4_jqarl")
@@ -47,6 +59,10 @@ script = ExtResource("6_2nke2")
 
 [node name="FileSystemAccess" type="Node" parent="Scripts"]
 script = ExtResource("8_hmxxs")
+
+[node name="MultiplayerSpawner" type="MultiplayerSpawner" parent="Scripts"]
+_spawnable_scenes = PackedStringArray("uid://dp83o7qw4ht4w")
+spawn_path = NodePath("../../Environment/SubViewportContainer/SubViewport")
 
 [node name="Environment" type="Node3D" parent="."]
 script = ExtResource("5_30cu5")
@@ -325,6 +341,22 @@ size_flags_horizontal = 3
 layout_mode = 2
 text = "DEL"
 
+[node name="Join World" type="HBoxContainer" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer/Join World"]
+layout_mode = 2
+text = "JOIN WORLD: "
+
+[node name="Choose World" type="LineEdit" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer/Join World"]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "ENTER IP HERE:"
+
+[node name="JoinWorldButton" type="Button" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer/Join World"]
+layout_mode = 2
+text = "CONNECT!"
+
 [node name="Create World" type="MarginContainer" parent="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -477,6 +509,7 @@ script = ExtResource("8_frqgp")
 [connection signal="pressed" from="GUI/Settings/MarginContainer/VBoxContainer/SaveSettingsButton" to="Scripts/GUIController/ButtonsInput" method="_on_save_settings_button_pressed"]
 [connection signal="pressed" from="GUI/Settings/MarginContainer/VBoxContainer/ExitToMainMenuButton" to="Scripts/GUIController/ButtonsInput" method="_on_exit_to_main_menu_button_pressed"]
 [connection signal="pressed" from="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer/Load World/DeleteWorldButton" to="Scripts/GUIController/ButtonsInput" method="_on_delete_world_button_pressed"]
+[connection signal="pressed" from="GUI/WorldMenu/VBoxContainer/HBoxContainer/MarginContainer/VBoxContainer/Join World/JoinWorldButton" to="Scripts/GUIController/ButtonsInput" method="_on_join_world_button_pressed"]
 [connection signal="pressed" from="GUI/WorldMenu/VBoxContainer/HBoxContainer2/StartWorldMenuButton" to="Scripts/GUIController/ButtonsInput" method="_on_start_world_menu_button_pressed"]
 [connection signal="pressed" from="GUI/WorldMenu/VBoxContainer/HBoxContainer2/ExitToMainMenuButton" to="Scripts/GUIController/ButtonsInput" method="_on_exit_to_main_menu_button_pressed"]
 [connection signal="pressed" from="GUI/InGameMenu/VBoxContainer/SaveGameButton" to="Scripts/GUIController/ButtonsInput" method="_on_save_game_button_pressed"]

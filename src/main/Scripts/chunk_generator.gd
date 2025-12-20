@@ -10,10 +10,12 @@ const SAVE_DIR := "user://worlds/" # Директория для сохране�
 
 var plr_pos: Vector3
 
-var current_seed: int
+@export var current_seed: int
 var current_name: String
 
+const UNLOAD_OPS_PER_FRAME := 1024
 var loaded_chunks: Dictionary = {}
+var chunks_unload_queue: Array = []
 
 var height_noise: FastNoiseLite
 var biom_noise: FastNoiseLite
@@ -72,7 +74,7 @@ func load_world():
 
 func save_world():
 	for chunk_pos in loaded_chunks:
-		_save_chunk_data_to_file(chunk_pos, _load_chunk_data_from_world(chunk_pos))
+		_save_chunk_data_to_file(chunk_pos, _get_chunk_and_remove(chunk_pos, false))
 
 
 func _start_world_gen():
@@ -149,7 +151,7 @@ func _load_chunk_data_from_file(chunk_pos: Vector2i):
 	return []
 
 
-func _load_chunk_data_from_world(chunk_pos: Vector2i) -> Array:
+func _get_chunk_and_remove(chunk_pos: Vector2i, remove := false) -> Array:
 	
 	var blocks_data: Array = []
 	
@@ -163,11 +165,81 @@ func _load_chunk_data_from_world(chunk_pos: Vector2i) -> Array:
 				var item_id: int = m.env.gridmap.get_cell_item(cell_pos)
 				if item_id != -1:
 					blocks_data.append([cell_pos.x, cell_pos.y, cell_pos.z, item_id])
+				if remove:
+					m.env.gridmap.set_cell_item(Vector3i(world_x + x, y, world_z + z), -1)
 	
 	return blocks_data
 
 
-func _generate_chunk_data(chunk_pos: Vector2i) -> Array:
+func enqueue_unload_chunk(chunk_pos: Vector2i) -> void:
+	# Don't enqueue if already queued or not loaded
+	for item in chunks_unload_queue:
+		if item.chunk_pos == chunk_pos:
+			return
+	if not loaded_chunks.has(chunk_pos):
+		return
+
+	var world_x = chunk_pos.x * m.sets.chunk_size
+	var world_z = chunk_pos.y * m.sets.chunk_size
+
+	chunks_unload_queue.append({
+		"chunk_pos": chunk_pos,
+		"world_x": world_x,
+		"world_z": world_z,
+		"x": 0,
+		"z": 0,
+		"y": 0,
+		"blocks_data": []
+	})
+
+
+func _process_unload_queue(max_ops_per_frame: int = UNLOAD_OPS_PER_FRAME) -> void:
+	if !chunks_unload_queue:
+		return
+
+	var ops = max_ops_per_frame
+
+	while ops > 0 and chunks_unload_queue:
+		var item = chunks_unload_queue[0]
+		var cx = item.world_x
+		var cz = item.world_z
+		var x = item.x
+		var z = item.z
+		var y = item.y
+		var blocks_data = item.blocks_data
+
+		while ops > 0:
+			var cell_pos := Vector3i(cx + x, y, cz + z)
+			var item_id: int = m.env.gridmap.get_cell_item(cell_pos)
+			if item_id != -1:
+				blocks_data.append([cell_pos.x, cell_pos.y, cell_pos.z, item_id])
+			m.env.gridmap.set_cell_item(cell_pos, -1)
+
+			ops -= 1
+			y += 1
+			if y >= m.sets.chunk_height:
+				y = 0
+				z += 1
+				if z >= m.sets.chunk_size:
+					z = 0
+					x += 1
+					if x >= m.sets.chunk_size:
+						# finished this chunk
+						WorkerThreadPool.add_task(Callable(self, "async_save_chunk").bind(item.chunk_pos, blocks_data))
+						loaded_chunks.erase(item.chunk_pos)
+						chunks_unload_queue.remove_at(0)
+						break
+
+		# if we broke out without finishing chunk, save progress back
+		if chunks_unload_queue and chunks_unload_queue[0].chunk_pos == item.chunk_pos:
+			chunks_unload_queue[0].x = x
+			chunks_unload_queue[0].z = z
+			chunks_unload_queue[0].y = y
+			chunks_unload_queue[0].blocks_data = blocks_data
+
+
+@rpc("any_peer", "call_local")
+func _generate_chunk_data(chunk_pos: Vector2i) -> void:
 	var blocks_data: Array = []
 	
 	var world_x = chunk_pos.x * m.sets.chunk_size
@@ -201,15 +273,19 @@ func _generate_chunk_data(chunk_pos: Vector2i) -> Array:
 				var base = Vector3i(world_x + x, height + 1, world_z + z)
 				_add_template_to_chunk(blocks_data, chunk_pos, base, TREE_TEMPLATE)
 	
-	return blocks_data
+	call_deferred("set_chunk_blocks", blocks_data)
+	#return blocks_data
 
 
+@rpc("any_peer", "call_local")
 func set_chunk_blocks(blocks_data: Array) -> void:
 	for block_data in blocks_data:
 		m.env.gridmap.set_cell_item(Vector3i(block_data[0], block_data[1], block_data[2]), block_data[3])
 
 
 func unload_distant_chunks(center_pos: Vector3, max_distance: int = 0) -> void:
+	if not is_multiplayer_authority(): return
+	
 	var chunk_x = int(floor(center_pos.x / m.sets.chunk_size))
 	var chunk_z = int(floor(center_pos.z / m.sets.chunk_size))
 	
@@ -223,35 +299,36 @@ func unload_distant_chunks(center_pos: Vector3, max_distance: int = 0) -> void:
 		
 		if distance > max_distance:
 			chunks_to_remove.append(chunk_pos)
-			
-			# ассинхронное сохранение чанка в другом потоке, чтобы не фризила игра
-			WorkerThreadPool.add_task(Callable(self, "async_save_chunk").bind(chunk_pos, _load_chunk_data_from_world(chunk_pos)))
-			
-			# Удаляем блоки этого чанка из GridMap
-			var world_x = chunk_pos.x * m.sets.chunk_size
-			var world_z = chunk_pos.y * m.sets.chunk_size
-			
-			for x in range(m.sets.chunk_size):
-				for z in range(m.sets.chunk_size):
-					for y in range(m.sets.chunk_height):
-						m.env.gridmap.set_cell_item(Vector3i(world_x + x, y, world_z + z), -1)
-	
-	# Удаляем из словаря
-	for chunk_pos in chunks_to_remove:
-		loaded_chunks.erase(chunk_pos)
+			# enqueue chunk for incremental main-thread read + async save
+			enqueue_unload_chunk(chunk_pos)
+
+
+
+@rpc("any_peer", "call_local")
+func _get_chunk_blocks_from_server(chunk_pos: Vector2i, peer_id: int):
+	var blocks_data: Array = _load_chunk_data_from_file(chunk_pos)
+	if blocks_data:
+		rpc_id(peer_id, "set_chunk_blocks", blocks_data)
+	else:
+		rpc_id(peer_id, "_generate_chunk_data", chunk_pos)
 
 
 func generate_chunk(chunk_pos: Vector2i) -> void:
 	if loaded_chunks.has(chunk_pos): return
 	loaded_chunks[chunk_pos] = true
 	
-	var blocks_data: Array = _load_chunk_data_from_file(chunk_pos)
+	if multiplayer.get_unique_id() != 1:
+		rpc_id(1, "_get_chunk_blocks_from_server", chunk_pos, multiplayer.get_unique_id())
 	
-	if blocks_data:
-		set_chunk_blocks(blocks_data)
 	else:
-		var generated_data = _generate_chunk_data(chunk_pos)
-		set_chunk_blocks(generated_data)
+		var blocks_data: Array = _load_chunk_data_from_file(chunk_pos)
+		if blocks_data:
+			set_chunk_blocks(blocks_data)
+		else:
+			WorkerThreadPool.add_task(Callable(self, "_generate_chunk_data").bind(chunk_pos))
+		
+		#var generated_data = _generate_chunk_data(chunk_pos)
+		#set_chunk_blocks(generated_data)
 
 
 # Функции generate_chunks_around и _physics_process остаются без изменений
@@ -272,8 +349,10 @@ func async_save_chunk(chunk_pos: Vector2i, blocks_data: Array):
 func _physics_process(_delta: float) -> void:
 	if !m.game: return
 	
-	plr_pos = m.player.position / 2
-	
 	if m.player.velocity != Vector3.ZERO:
+		plr_pos = m.player.position / 2
 		generate_chunks_around(plr_pos, m.sets.chunk_load_distance)
 		unload_distant_chunks(plr_pos, m.sets.chunk_unload_distance)
+
+	# process incremental unload queue a limited number of operations per frame
+	_process_unload_queue()

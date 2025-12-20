@@ -13,6 +13,11 @@ const JUMP_VELOCITY = 10
 var mouse_sensor_scale: int = 1
 
 
+func _enter_tree():
+	set_multiplayer_authority(str(name).to_int())
+	scale *= 2
+
+
 func _input(event: InputEvent) -> void:
 	if not is_multiplayer_authority(): return
 	
@@ -67,6 +72,14 @@ func moving(delta: float):
 
 
 func _physics_process(delta: float) -> void:
+	if not is_multiplayer_authority(): return
+	
 	moving(delta)
+	
+	if position.y < -200:
+		position.y = 100
+	
+	if Input.is_action_pressed("X"):
+		position.y += 1
 	
 	move_and_slide()

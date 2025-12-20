@@ -13,8 +13,10 @@ func _input(_event: InputEvent) -> void:
 		
 		if current_menu == "game":
 			current_menu = "in_game_menu"
+			m.game = false
 		elif current_menu == "in_game_menu":
 			current_menu = "game"
+			m.game = true
 		
 		if current_menu in ["world_menu", "settings"]:
 			current_menu = "main_menu"

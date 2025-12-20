@@ -2,6 +2,7 @@ extends Node3D
 
 
 func change_item(item: int):
+	if not is_multiplayer_authority(): return
 	
 	$Models/Placeholder.hide()
 	$Models/Grass.hide()

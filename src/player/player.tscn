@@ -1,10 +1,25 @@
-[gd_scene load_steps=5 format=3 uid="uid://dp83o7qw4ht4w"]
+[gd_scene load_steps=8 format=3 uid="uid://dp83o7qw4ht4w"]
 
 [ext_resource type="Script" uid="uid://dfihb6cfu6jk3" path="res://src/player/player.gd" id="1_4anbu"]
 [ext_resource type="Script" uid="uid://o5ox0n51dvy3" path="res://src/player/head.gd" id="2_rxibo"]
+[ext_resource type="Script" uid="uid://d15gnbwci6yhk" path="res://src/player/camera.gd" id="3_244u8"]
 [ext_resource type="PackedScene" uid="uid://3tpmsfmbwfot" path="res://src/player/arms/right_arm.tscn" id="3_mf2ua"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_qnmj6"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_mf2ua"]
+size = Vector3(1, 2, 1)
+
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_mf2ua"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 2
+properties/1/path = NodePath(".:scale")
+properties/1/spawn = true
+properties/1/replication_mode = 2
+properties/2/path = NodePath("Head:rotation")
+properties/2/spawn = true
+properties/2/replication_mode = 2
 
 [node name="Player" type="CharacterBody3D"]
 script = ExtResource("1_4anbu")
@@ -13,11 +28,17 @@ script = ExtResource("1_4anbu")
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)
 shape = SubResource("CapsuleShape3D_qnmj6")
 
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CollisionShape3D"]
+transform = Transform3D(1.1111112, 0, 0, 0, 1.1111112, 0, 0, 0, 1.1111112, 0, 0, 0)
+mesh = SubResource("BoxMesh_mf2ua")
+skeleton = NodePath("../..")
+
 [node name="Head" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68520355, 0)
 script = ExtResource("2_rxibo")
 
 [node name="Camera" type="Node3D" parent="Head"]
+script = ExtResource("3_244u8")
 
 [node name="Camera3D" type="Camera3D" parent="Head/Camera"]
 fov = 90.0
@@ -29,3 +50,6 @@ target_position = Vector3(0, 0, -8)
 
 [node name="RightArm" parent="Head" instance=ExtResource("3_mf2ua")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.472, -0.38, -0.902)
+
+[node name="MultiplayerSynchronizer" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("SceneReplicationConfig_mf2ua")
