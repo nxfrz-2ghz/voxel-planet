@@ -74,7 +74,7 @@ func load_world():
 
 func save_world():
 	for chunk_pos in loaded_chunks:
-		_save_chunk_data_to_file(chunk_pos, _get_chunk_and_remove(chunk_pos, false))
+		_save_chunk_data_to_file.rpc_id(1, chunk_pos, _scan_chunk(chunk_pos))
 
 
 func _start_world_gen():
@@ -112,7 +112,7 @@ func get_block_type(y: int, max_height: int) -> int:
 		return 3  # Камень внизу
 
 
-
+@rpc("any_peer", "call_local")
 func _save_chunk_data_to_file(chunk_pos: Vector2i, blocks_data: Array) -> void:
 	
 	# Если этот чанк существует и он не изменился, то мы не перезаписываем файл
@@ -151,7 +151,7 @@ func _load_chunk_data_from_file(chunk_pos: Vector2i):
 	return []
 
 
-func _get_chunk_and_remove(chunk_pos: Vector2i, remove := false) -> Array:
+func _scan_chunk(chunk_pos: Vector2i) -> Array:
 	
 	var blocks_data: Array = []
 	
@@ -165,8 +165,7 @@ func _get_chunk_and_remove(chunk_pos: Vector2i, remove := false) -> Array:
 				var item_id: int = m.env.gridmap.get_cell_item(cell_pos)
 				if item_id != -1:
 					blocks_data.append([cell_pos.x, cell_pos.y, cell_pos.z, item_id])
-				if remove:
-					m.env.gridmap.set_cell_item(Vector3i(world_x + x, y, world_z + z), -1)
+				#m.env.gridmap.set_cell_item(Vector3i(world_x + x, y, world_z + z), -1)
 	
 	return blocks_data
 
@@ -225,7 +224,7 @@ func _process_unload_queue(max_ops_per_frame: int = UNLOAD_OPS_PER_FRAME) -> voi
 					x += 1
 					if x >= m.sets.chunk_size:
 						# finished this chunk
-						WorkerThreadPool.add_task(Callable(self, "async_save_chunk").bind(item.chunk_pos, blocks_data))
+						async_save_chunk.rpc_id(1, item.chunk_pos, blocks_data)
 						loaded_chunks.erase(item.chunk_pos)
 						chunks_unload_queue.remove_at(0)
 						break
@@ -246,7 +245,7 @@ func _generate_chunk_data(chunk_pos: Vector2i) -> void:
 	var world_z = chunk_pos.y * m.sets.chunk_size
 	
 	var rng := RandomNumberGenerator.new()
-	rng.seed = current_seed
+	rng.seed = current_seed * chunk_pos.x + chunk_pos.y
 	
 	for x in range(m.sets.chunk_size):
 		for z in range(m.sets.chunk_size):
@@ -284,8 +283,6 @@ func set_chunk_blocks(blocks_data: Array) -> void:
 
 
 func unload_distant_chunks(center_pos: Vector3, max_distance: int = 0) -> void:
-	if not is_multiplayer_authority(): return
-	
 	var chunk_x = int(floor(center_pos.x / m.sets.chunk_size))
 	var chunk_z = int(floor(center_pos.z / m.sets.chunk_size))
 	
@@ -306,10 +303,19 @@ func unload_distant_chunks(center_pos: Vector3, max_distance: int = 0) -> void:
 
 @rpc("any_peer", "call_local")
 func _get_chunk_blocks_from_server(chunk_pos: Vector2i, peer_id: int):
-	var blocks_data: Array = _load_chunk_data_from_file(chunk_pos)
+	# Сначала пытаемся загрузить сохраненные данные
+	var blocks_data: Array
+	
+	if chunk_pos in loaded_chunks:
+		blocks_data = _scan_chunk(chunk_pos)
+	else:
+		blocks_data = _load_chunk_data_from_file(chunk_pos)
+	
+	# Если данные загружены, отправляем их игроку
 	if blocks_data:
 		rpc_id(peer_id, "set_chunk_blocks", blocks_data)
 	else:
+		# Если файла нет, генерируем новый чанк
 		rpc_id(peer_id, "_generate_chunk_data", chunk_pos)
 
 
@@ -342,8 +348,9 @@ func generate_chunks_around(center_pos: Vector3, radius: int = 0) -> void:
 			generate_chunk(Vector2i(x, z))
 
 
+@rpc("any_peer", "call_local")
 func async_save_chunk(chunk_pos: Vector2i, blocks_data: Array):
-	_save_chunk_data_to_file(chunk_pos, blocks_data)
+	WorkerThreadPool.add_task(Callable(self, "_save_chunk_data_to_file").bind(chunk_pos, blocks_data))
 
 
 func _physics_process(_delta: float) -> void:
